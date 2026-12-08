@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKSL — Каталог фільмів</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<script src="https://cdn.jsdelivr.net/npm/mustache@4.2.0/mustache.min.js"></script>
+<style>
+:root{
+  --bg:#04030a;
+  --navy:#0a1033;
+  --panel:rgba(10,14,40,.9);
+  --line:#252a63;
+  --frame:#3b2a8f;
+  --sky:#38bdf8;
+  --violet:#7c3aed;
+  --lav:#a78bfa;
+  --text:#eceaff;
+  --muted:#8f93b8;
+  --good:#38bdf8;
+  --mid:#a78bfa;
+  --bad:#d946ef;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Montserrat',system-ui,sans-serif;
+  background:
+    radial-gradient(900px 600px at 15% 10%,rgba(30,58,138,.28),transparent 70%),
+    radial-gradient(900px 600px at 90% 90%,rgba(91,33,182,.26),transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+}
+.page{
+  max-width:1240px;margin:14px auto;padding:12px;
+  border:3px solid var(--frame);border-radius:22px;
+  background:rgba(2,2,8,.68);
+}
+@media(max-width:1628px){.page{margin:10px 210px}}
+@media(max-width:1100px){.page{margin:10px 120px}}
+
+.head{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);
+  gap:12px;
+}
+.logo-box{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  min-height:140px;padding:16px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#0b1a5c,#2a1066);
+  border:2px solid var(--frame);
+}
+.logo{
+  font-weight:900;font-size:clamp(2.6rem,7vw,5rem);letter-spacing:.1em;line-height:1;
+  background:linear-gradient(90deg,#7dd3fc,#a78bfa 60%,#c084fc);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.logo-sub{color:var(--muted);font-weight:600;font-size:.82rem;margin-top:6px}
+
+.news{
+  display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;
+  padding:12px 0;border-radius:14px;
+  background:rgba(8,10,34,.9);border:2px solid var(--frame);
+}
+.ticker-box{
+  overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+}
+.ticker-track{display:flex;width:max-content;animation:ticker 40s linear infinite}
+.ticker-box:nth-child(2) .ticker-track{animation-duration:52s;animation-direction:reverse}
+.ticker-box:nth-child(3) .ticker-track{animation-duration:46s}
+.news:hover .ticker-track{animation-play-state:paused}
+.ticker-group{display:flex;flex-shrink:0}
+.ticker-item{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 22px;white-space:nowrap;font-size:.9rem;
+}
+.ticker-item::before{content:"";width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--violet))}
+.ticker-item b{font-weight:800;color:var(--text)}
+.ticker-item span{color:var(--lav);font-weight:600}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+  margin:12px 0;
+}
+.center{min-width:0}
+.center h1{font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:900;line-height:1.1;margin-bottom:6px}
+.center h1 span{color:var(--lav)}
+.lead{color:var(--muted);max-width:620px;margin-bottom:18px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:5px solid var(--violet);
+  border-radius:10px;padding:14px 18px;
+}
+.stat b{display:block;font-size:1.9rem;font-weight:900}
+.stat small{color:var(--muted);font-weight:600}
+
+.search{
+  position:relative;
+  margin-bottom:18px;
+}
+.search-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.search input{
+  flex:1;
+  font:inherit;
+  font-weight:600;
+  color:var(--text);
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 14px;
+  outline:none;
+}
+.search input:focus{border-color:var(--sky)}
+#suggest{
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(100% + 4px);
+  list-style:none;
+  background:#0a0d2b;
+  border:1px solid var(--frame);
+  border-radius:10px;
+  overflow:hidden;
+  z-index:30;
+}
+#suggest li{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  cursor:pointer;
+  border-bottom:1px solid var(--line);
+}
+#suggest li:last-child{border-bottom:none}
+#suggest li:hover,#suggest li.on{background:rgba(124,58,237,.28)}
+#suggest img,.noimg{
+  width:32px;
+  height:46px;
+  object-fit:cover;
+  border-radius:4px;
+  flex-shrink:0;
+  background:#1e1b4b;
+}
+#suggest small{display:block;color:var(--muted)}
+#search-status{margin-top:8px;color:var(--lav);font-size:.9rem;font-weight:600}
+.sr{
+  display:grid;
+  grid-template-columns:minmax(0,180px) minmax(0,1fr);
+  gap:18px;
+  margin-top:12px;
+  padding:16px;
+  background:var(--panel);
+  border:1px solid var(--frame);
+  border-radius:14px;
+}
+.sr img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px}
+.sr .meta{color:var(--muted);font-size:.85rem;margin:6px 0 10px}
+.sr p{margin:6px 0;font-size:.9rem}
+.sr-r{font-weight:800}
+.sr-r.good{color:#4ade80}
+.sr-r.mid{color:#facc15}
+.sr-r.bad{color:#f87171}
+.sr-btn{
+  display:inline-block;
+  margin-top:12px;
+  padding:9px 18px;
+  border-radius:8px;
+  text-decoration:none;
+  font-weight:700;
+  font-size:.9rem;
+  color:#fff;
+  background:linear-gradient(90deg,#2563eb,#7c3aed);
+  transition:.2s;
+}
+.sr-btn:hover{filter:brightness(1.12)}
+@media(max-width:640px){.sr{grid-template-columns:minmax(0,1fr)}.sr img{max-width:180px}}
+
+.controls{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+button,select{
+  font:inherit;font-weight:600;color:var(--text);
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;padding:9px 16px;cursor:pointer;transition:.2s;
+}
+button:hover,select:hover{border-color:var(--lav)}
+button.active{background:linear-gradient(90deg,#2563eb,#7c3aed);border-color:transparent;color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.sort{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600}
+
+.grid{display:grid;grid-auto-rows:1fr;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px}
+.card{
+  display:flex;flex-direction:column;height:100%;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;
+  transition:transform .25s,border-color .25s,box-shadow .25s;
+}
+.card:hover{transform:translateY(-6px);border-color:var(--lav);box-shadow:0 14px 36px rgba(124,58,237,.35)}
+.poster{position:relative;aspect-ratio:2/3;background:linear-gradient(160deg,#1e1b4b,#000);overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .poster img{transform:scale(1.07)}
+.rating{
+  position:absolute;top:10px;right:10px;
+  font-weight:900;font-size:.95rem;padding:5px 11px;border-radius:8px;
+  background:rgba(2,2,12,.85);border:2px solid currentColor;
+}
+.rating.good{color:var(--good)}
+.rating.mid{color:var(--mid)}
+.rating.bad{color:var(--bad)}
+.body{display:flex;flex-direction:column;flex:1;padding:15px}
+.body h3{font-size:1.1rem;font-weight:800;line-height:1.25}
+.meta{color:var(--muted);font-size:.8rem;font-weight:600;margin:4px 0 10px}
+.desc{font-size:.86rem;color:#cfd0ee;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4em}
+.cast{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.cast li{font-size:.72rem;background:rgba(4,3,14,.8);border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--muted)}
+.status{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:800;padding:6px 14px;border-radius:6px}
+.status.seen{background:rgba(56,189,248,.14);color:#7dd3fc;border-color:var(--sky)}
+.status.unseen{background:rgba(167,139,250,.14);color:#c4b5fd;border-color:#8b5cf6}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
+
+.foot{
+  display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  padding:20px 26px;
+  border:2px solid var(--frame);
+  border-radius:14px;
+  background:rgba(4,3,14,.9);
+  color:var(--muted);font-size:.88rem;
+}
+.foot h3{color:var(--text);font-size:1rem;margin-bottom:6px}
+
+@media(max-width:860px){
+  .page{margin:10px}
+  .head{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.ticker-track{animation:none}.ticker-box{overflow-x:auto}}
+</style>
+</head>
+<body>
+
+<aside class="side side-left" aria-hidden="true"><canvas></canvas></aside>
+<aside class="side side-right" aria-hidden="true"><canvas></canvas></aside>
+
+<div class="page">
+  <header class="head">
+    <div class="logo-box">
+      <div class="logo">HKSL</div>
+      <div class="logo-sub">Кіно щодня</div>
+    </div>
+    <div class="news" id="news" aria-label="Стрічка всіх фільмів із часом перегляду"></div>
+  </header>
+
+  <div class="layout">
+    <main class="center">
+      <h1>Каталог фільмів <span>HKSL</span></h1>
+      <p class="lead">Бойовики, фантастика та класика. Позначайте переглянуте й обирайте, що дивитися ввечері.</p>
+
+      <section id="stats" class="stats"></section>
+
+      <div class="search">
+        <div class="search-row">
+          <input type="text" id="title" placeholder="Пошук фільму в OMDb (наприклад: Avatar)..." autocomplete="off">
+          <button type="button" id="search-clear" hidden>Очистити</button>
+        </div>
+        <ul id="suggest" role="listbox" hidden></ul>
+        <div id="search-status"></div>
+        <div id="search-result"></div>
+      </div>
+
+      <div class="controls">
+        <div class="filters" id="filters">
+          <button data-filter="all" class="active">Усі</button>
+          <button data-filter="watched">Переглянуті</button>
+          <button data-filter="unwatched">Непереглянуті</button>
+        </div>
+        <label class="sort">Сортування:
+          <select id="sort">
+            <option value="title">За назвою</option>
+            <option value="year">За роком випуску</option>
+            <option value="rating">За рейтингом</option>
+          </select>
+        </label>
+      </div>
+
+      <section id="catalog" class="grid"></section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <div>
+      <h3>HKSL</h3>
+      <p>Навчальний проєкт «Каталог фільмів» на Mustache.js</p>
+    </div>
+    <div>
+      <h3>Контакти</h3>
+      <p>📧 support@hksl.ua</p>
+      <p>📍 Україна, Одеса</p>
+    </div>
+  </footer>
+</div>
+
+<script id="ticker-tpl" type="text/template">
+  {{#items}}<div class="ticker-item"><b>{{title}}</b><span>({{range}})</span></div>{{/items}}
+</script>
+
+<script id="stats-tpl" type="text/template">
+  <div class="stat"><b>{{total}}</b><small>Усього фільмів</small></div>
+  <div class="stat"><b>{{watchedCount}}</b><small>Переглянуто</small></div>
+  <div class="stat"><b>{{avgRating}}</b><small>Середній рейтинг</small></div>
+</script>
+
+<script id="catalog-tpl" type="text/template">
+  {{#movies}}
+  <article class="card" data-movie-id="{{id}}" tabindex="0">
+    <div class="poster">
+      <img src="{{poster}}" alt="Постер: {{title}}" loading="lazy" onerror="this.remove()">
+      <span class="rating {{ratingClass}}">★ {{rating}}</span>
+    </div>
+    <div class="body">
+      <h3>{{title}}</h3>
+      <div class="meta">{{year}} • {{genre}}</div>
+      <p class="desc">{{description}}</p>
+      <ul class="cast">
+        {{#actors}}<li>{{.}}</li>{{/actors}}
+      </ul>
+      {{#watched}}<button class="status seen" data-id="{{id}}" title="Натисніть, щоб змінити">✔ Переглянуто</button>{{/watched}}
+      {{^watched}}<button class="status unseen" data-id="{{id}}" title="Натисніть, щоб змінити">✖ Не переглянуто</button>{{/watched}}
+    </div>
+  </article>
+  {{/movies}}
+  {{^movies}}<div class="empty">У цій категорії поки що немає фільмів.</div>{{/movies}}
+</script>
+
+<script>
+const ph = (title, color) => {
+  const lines = title.replace(/ (\S) /g, ' $1\u00a0').split(' ').map((w, i, a) =>
+    `<text x="200" y="${300 + (i - (a.length - 1) / 2) * 52}">${w}</text>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#${color}"/><stop offset="1" stop-color="#05030f"/></linearGradient></defs>
+    <rect width="400" height="600" fill="url(#g)"/>
+    <g fill="#eceaff" font-family="Arial,sans-serif" font-size="40" font-weight="bold" text-anchor="middle">${lines}</g></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+};
+
+const movies = [
+  { id:1, title:"Матриця", year:1999, genre:"Фантастика", rating:8.7, watched:true, duration:136, stopped:0,
+    poster:ph("Матриця","14206b"),
+    description:"Хакер Нео дізнається, що звичний світ — комп’ютерна симуляція, і приєднується до повстанців.",
+    actors:["Кіану Рівз","Лоуренс Фішберн","Керрі-Енн Мосс"] },
+  { id:2, title:"Гладіатор", year:2000, genre:"Історична драма", rating:8.5, watched:true, duration:155, stopped:0,
+    poster:ph("Гладіатор","2e1065"),
+    description:"Римський полководець, якого зрадив імператор, стає гладіатором і прагне помсти.",
+    actors:["Рассел Кроу","Хоакін Фенікс","Конні Нільсен"] },
+  { id:3, title:"Темний лицар", year:2008, genre:"Бойовик", rating:9.0, watched:false, duration:152, stopped:52,
+    poster:ph("Темний лицар","0b1a5c"),
+    description:"Бетмен вступає в сутичку з Джокером, який занурює Готем у хаос.",
+    actors:["Крістіан Бейл","Гіт Леджер","Аарон Екгарт"] },
+  { id:4, title:"Початок", year:2010, genre:"Фантастика", rating:8.8, watched:true, duration:148, stopped:0,
+    poster:ph("Початок","1e3a8a"),
+    description:"Злодій, що краде ідеї зі снів, отримує завдання вкласти думку в свідомість людини.",
+    actors:["Леонардо ДіКапріо","Джозеф Гордон-Левітт","Еллен Пейдж"] },
+  { id:5, title:"Термінатор 2: Судний день", year:1991, genre:"Бойовик", rating:8.6, watched:false, duration:137, stopped:0,
+    poster:ph("Термінатор 2","4c1d95"),
+    description:"Кіборг-захисник вирушає в минуле, щоб урятувати хлопчика від ще досконалішого вбивці.",
+    actors:["Арнольд Шварценеггер","Лінда Гемілтон","Едвард Ферлонг"] },
+  { id:6, title:"Міцний горішок", year:1988, genre:"Бойовик", rating:8.2, watched:true, duration:132, stopped:0,
+    poster:ph("Міцний горішок","312e81"),
+    description:"Поліцейський сам протистоїть терористам, які захопили хмарочос напередодні Різдва.",
+    actors:["Брюс Вілліс","Алан Рікман","Бонні Бедеція"] },
+  { id:7, title:"Втеча з Шоушенка", year:1994, genre:"Драма", rating:9.3, watched:false, duration:142, stopped:0,
+    poster:ph("Втеча з Шоушенка","1e1b4b"),
+    description:"Банкір, несправедливо засуджений до довічного ув’язнення, роками готує втечу з в’язниці.",
+    actors:["Тім Роббінс","Морган Фрімен","Боб Гантон"] },
+  { id:8, title:"Джон Вік", year:2014, genre:"Бойовик", rating:7.4, watched:false, duration:101, stopped:30,
+    poster:ph("Джон Вік","581c87"),
+    description:"Колишній найманий убивця повертається до минулого, щоб помститися за втрачене.",
+    actors:["Кіану Рівз","Віллем Дефо","Міхаель Нюквіст"] },
+  { id:9, title:"Інтерстеллар", year:2014, genre:"Фантастика", rating:8.7, watched:true, duration:169, stopped:0,
+    poster:ph("Інтерстеллар","172554"),
+    description:"Група астронавтів вирушає крізь червоточину на пошуки нового дому для людства.",
+    actors:["Меттью Макконагі","Енн Гетевей","Джессіка Честейн"] },
+  { id:10, title:"Тіні забутих предків", year:1965, genre:"Драма", rating:8.0, watched:false, duration:97, stopped:0,
+    poster:ph("Тіні забутих предків","3b0764"),
+    description:"Поетична історія кохання гуцула Івана й Марічки на тлі карпатських легенд і обрядів.",
+    actors:["Іван Миколайчук","Лариса Кадочникова","Тетяна Бестаєва"] }
+];
+
+if (typeof Mustache === 'undefined') {
+  document.getElementById('catalog').innerHTML =
+    '<div class="empty">Не завантажилася бібліотека Mustache.js. Перевірте інтернет і оновіть сторінку.</div>';
+}
+
+const tickerTpl = document.getElementById('ticker-tpl').innerHTML;
+const statsTpl = document.getElementById('stats-tpl').innerHTML;
+const catalogTpl = document.getElementById('catalog-tpl').innerHTML;
+Mustache.parse(tickerTpl);
+Mustache.parse(statsTpl);
+Mustache.parse(catalogTpl);
+
+let currentFilter = 'all';
+let currentSort = 'title';
+
+const ratingClass = r => r >= 8.5 ? 'good' : r >= 8.0 ? 'mid' : 'bad';
+const rangeText = m =>
+  m.watched ? `0–${m.duration} хв` :
+  m.stopped ? `0–${m.stopped} хв` : 'не розпочато';
+
+function renderTicker() {
+  const items = movies.map(m => ({ id: m.id, title: m.title, range: rangeText(m) }));
+  document.getElementById('news').innerHTML = [0, 1, 2].map(row => {
+    const part = items.filter((_, i) => i % 3 === row);
+    const html = Mustache.render(tickerTpl, { items: [...part, ...part] });
+    return `<div class="ticker-box"><div class="ticker-track">
+      <div class="ticker-group">${html}</div><div class="ticker-group" aria-hidden="true">${html}</div>
+    </div></div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const total = movies.length;
+  const watchedCount = movies.filter(m => m.watched).length;
+  const avg = movies.reduce((s, m) => s + m.rating, 0) / total;
+  document.getElementById('stats').innerHTML =
+    Mustache.render(statsTpl, { total, watchedCount, avgRating: avg.toFixed(1) });
+}
+
+function getVisibleMovies() {
+  let list = movies.filter(m =>
+    currentFilter === 'all' ? true :
+    currentFilter === 'watched' ? m.watched : !m.watched);
+
+  list = [...list].sort((a, b) =>
+    currentSort === 'title' ? a.title.localeCompare(b.title, 'uk') :
+    currentSort === 'year'  ? a.year - b.year :
+    b.rating - a.rating);
+
+  return list.map(m => ({ ...m, ratingClass: ratingClass(m.rating) }));
+}
+
+function renderCatalog() {
+  document.getElementById('catalog').innerHTML =
+    Mustache.render(catalogTpl, { movies: getVisibleMovies() });
+}
+
+document.getElementById('filters').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-filter]');
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('#filters button').forEach(b => b.classList.toggle('active', b === btn));
+  renderCatalog();
+});
+
+document.getElementById('sort').addEventListener('change', e => {
+  currentSort = e.target.value;
+  renderCatalog();
+});
+
+document.getElementById('catalog').addEventListener('click', e => {
+  const btn = e.target.closest('.status');
+  if (!btn) return;
+  e.stopPropagation();
+  const movie = movies.find(m => m.id === Number(btn.dataset.id));
+  movie.watched = !movie.watched;
+  renderTicker();
+  renderStats();
+  renderCatalog();
+});
+
+renderTicker();
+renderStats();
+renderCatalog();
+</script>
+
+<!-- ================= ДОДАНО: JS пошуку фільмів OMDb + підказки (початок) ================= -->
+<script>
+(() => {
+'use strict';
+const API = 'https://www.omdbapi.com/?apikey=e0d9d715';
+const $ = id => document.getElementById(id);
+const input = $('title'), box = $('suggest'), status = $('search-status'),
+      out = $('search-result'), clr = $('search-clear');
+
+const imdbRatingClass = r => r > 8.0 ? 'good' : r >= 6.0 ? 'mid' : 'bad';
+
+// Шаблони Mustache для підказок і результату
+const listTpl = `{{#items}}<li role="option" data-i="{{i}}">
+  {{#img}}<img src="{{img}}" alt="">{{/img}}{{^img}}<span class="noimg"></span>{{/img}}
+  <div><b>{{Title}}</b><small>{{Year}}</small></div></li>{{/items}}`;
+const resTpl = `<article class="sr">
+  {{#poster}}<img src="{{poster}}" alt="Постер: {{Title}}">{{/poster}}
+  <div>
+    <h3>{{Title}}</h3>
+    <div class="meta">{{Year}} • {{Country}} • {{Runtime}}</div>
+    <p><b>Жанр:</b> {{Genre}}</p>
+    <p><b>Режисер:</b> {{Director}}</p>
+    <p><b>Актори:</b> {{Actors}}</p>
+    <p><b>IMDb:</b> <span class="sr-r {{cls}}">★ {{imdbRating}}</span></p>
+    <p>{{Plot}}</p>
+    <a class="sr-btn" href="{{watchUrl}}" target="_blank" rel="noopener">Посмотреть</a>
+  </div></article>`;
+Mustache.parse(listTpl);
+Mustache.parse(resTpl);
+
+let items = [], active = -1, timer, ctrl, seq = 0;
+const real = v => v && v !== 'N/A' ? v : '';
+
+// Запит до OMDb
+async function api(qs, signal) {
+  const r = await fetch(`${API}&${qs}`, { signal });
+  if (!r.ok) throw new Error('Помилка сервера: ' + r.status);
+  return r.json();
+}
+
+// Показати список підказок
+function renderList() {
+  if (!items.length) { box.hidden = true; return; }
+  box.innerHTML = Mustache.render(listTpl, {
+    items: items.map((m, i) => ({ ...m, i, img: real(m.Poster) }))
+  });
+  box.hidden = false;
+}
+
+// Підсвітити вибрану стрілками підказку
+function mark() {
+  [...box.children].forEach((li, i) => li.classList.toggle('on', i === active));
+}
+
+// Підказки: від 2 символів, із затримкою 300 мс
+function suggest(q) {
+  clearTimeout(timer);
+  if (ctrl) ctrl.abort();
+  if (q.length < 2) { items = []; renderList(); return; }
+  timer = setTimeout(async () => {
+    ctrl = new AbortController();
+    try {
+      const d = await api(`s=${encodeURIComponent(q)}&type=movie`, ctrl.signal);
+      status.textContent = '';
+      if (d.Response === 'True') {
+        items = d.Search.slice(0, 6);
+      } else {
+        items = [];
+        if (/key|limit/i.test(d.Error || '')) status.textContent = 'Помилка API: ' + d.Error;
+      }
+      active = -1;
+      renderList();
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        items = [];
+        renderList();
+        status.textContent = 'Немає зв’язку з OMDb: ' + e.message;
+      }
+    }
+  }, 300);
+}
+
+// Показати картку знайденого фільму
+async function showMovie(qs) {
+  const id = ++seq;
+  clearTimeout(timer);
+  if (ctrl) ctrl.abort();
+  items = []; renderList();
+  status.textContent = 'Пошук даних...';
+  out.innerHTML = '';
+  try {
+    const m = await api(qs);
+    if (id !== seq) return;
+    if (m.Response === 'False') {
+      status.textContent = /key|limit/i.test(m.Error || '')
+        ? 'Помилка API: ' + m.Error
+        : 'Фільм не знайдено';
+      return;
+    }
+    status.textContent = '';
+    const r = parseFloat(m.imdbRating);
+    const watchUrl = 'https://www.youtube.com/results?search_query=' +
+      encodeURIComponent(`${m.Title} ${m.Year} трейлер`);
+    out.innerHTML = Mustache.render(resTpl, {
+      ...m,
+      poster: real(m.Poster),
+      cls: isNaN(r) ? '' : imdbRatingClass(r),
+      watchUrl
+    });
+  } catch (e) {
+    if (id === seq) status.textContent = 'Помилка завантаження даних: ' + e.message;
+  }
+}
+
+// Вибір підказки
+function pick(m) {
+  input.value = m.Title;
+  showMovie(`i=${encodeURIComponent(m.imdbID)}`);
+}
+
+input.addEventListener('input', () => {
+  const q = input.value.trim();
+  clr.hidden = !q;
+  if (!q) { status.textContent = ''; out.innerHTML = ''; }
+  suggest(q);
+});
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!items.length) return;
+    e.preventDefault();
+    box.hidden = false;
+    active = (active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    mark();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (active >= 0 && items[active]) return pick(items[active]);
+    const q = input.value.trim();
+    if (!q) { status.textContent = 'Введіть назву фільму'; return; }
+    showMovie(`t=${encodeURIComponent(q)}`);
+  } else if (e.key === 'Escape') {
+    box.hidden = true;
+  }
+});
+
+input.addEventListener('focus', () => { if (items.length) box.hidden = false; });
+
+box.addEventListener('mousedown', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) { e.preventDefault(); pick(items[+li.dataset.i]); }
+});
+
+clr.addEventListener('click', () => {
+  input.value = ''; clr.hidden = true;
+  status.textContent = ''; out.innerHTML = '';
+  items = []; renderList(); input.focus();
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search')) box.hidden = true;
+});
+})();
+</script>
+<!-- ================= ДОДАНО: JS пошуку фільмів OMDb + підказки (кінець) ================= -->
+
+<script>
+// Плавні нерухомі лава-лампи по боках екрана без пікселізації
+(() => {
+'use strict';
+
+const THEME = {
+  liquidTop: [8, 6, 34],
+  liquidBottom: [50, 16, 112],
+  waxCool: [56, 140, 248],
+  waxHot: [236, 110, 240],
+  glow: [167, 139, 250]
+};
+
+const S = 1;
+const CAP = 110;
+const T = 0.44;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smoothstep = (a, b, x) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+
+const st = document.createElement('style');
+st.textContent = `
+.side{
+  position:fixed;
+  top:14px;
+  bottom:14px;
+  width:186px;
+  border:3px solid #4c1d95;
+  border-radius:50% 50% 22px 22px / ${CAP}px ${CAP}px 22px 22px;
+  background:#08041c;
+  box-shadow:inset 0 0 50px rgba(109,40,217,.22);
+  overflow:hidden;
+  pointer-events:none;
+  z-index:2;
+}
+.side-left{left:14px}
+.side-right{right:14px}
+.side canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.side::after{
+  content:"";
+  position:absolute;
+  left:15%;
+  top:${CAP * .55}px;
+  bottom:8%;
+  width:7%;
+  border-radius:50%;
+  background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,0));
+  pointer-events:none;
+}
+@media(max-width:1628px){.side{width:176px}}
+@media(max-width:1100px){.side{width:96px}}
+@media(max-width:860px){.side{display:none}}
+`;
+document.head.appendChild(st);
+
+const mk = (w, h) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+};
+
+const panels = [...document.querySelectorAll('.side canvas')].map(c => ({
+  c,
+  ctx: c.getContext('2d'),
+  W: 0,
+  H: 0,
+  b: [],
+  res: 0,
+  sp: 1,
+  poolH: 0,
+  sw: 0,
+  sh: 0,
+  sm: null,
+  tn: null,
+  img: null,
+  F: null,
+  Ht: null
+}));
+
+const blob = (x, y, r, t) => ({
+  x, y, r,
+  vx: 0, vy: 0,
+  t, st: 0, nm: 0,
+  bias: (Math.random() - .5) * .2,
+  ph: Math.random() * 6.28
+});
+
+const P = { x: 0, y: 0, on: false, sp: 0, t: 0 };
+addEventListener('pointermove', e => {
+  const n = performance.now();
+  if (P.on && n - P.t < 100) {
+    P.sp = P.sp * .5 + Math.hypot(e.clientX - P.x, e.clientY - P.y) / Math.max(1, n - P.t) * 1000 * .5;
+  }
+  P.x = e.clientX;
+  P.y = e.clientY;
+  P.t = n;
+  P.on = true;
+});
+document.documentElement.addEventListener('mouseleave', () => { P.on = false; });
+
+function fit(p) {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = p.c.clientWidth;
+  const H = p.c.clientHeight;
+  if (!W || !H) return;
+  const oW = p.W, oH = p.H;
+  p.c.width = Math.round(W * dpr);
+  p.c.height = Math.round(H * dpr);
+  p.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  p.W = W;
+  p.H = H;
+  p.sw = Math.max(1, Math.ceil(W / S));
+  p.sh = Math.max(1, Math.ceil(H / S));
+  p.sm = mk(p.sw, p.sh);
+  p.tn = mk(Math.max(1, Math.ceil(p.sw / 2)), Math.max(1, Math.ceil(p.sh / 2)));
+  p.img = p.sm.getContext('2d').createImageData(p.sw, p.sh);
+  p.F = new Float32Array(p.sw * p.sh);
+  p.Ht = new Float32Array(p.sw * p.sh);
+  p.poolH = H * .1;
+  if (!oW) {
+    [[.5, .3, .17], [.4, .55, .21], [.62, .72, .13], [.45, .14, .11], [.58, .42, .08]]
+      .forEach(([x, y, r]) => p.b.push(blob(x * W, y * H, r * W, Math.random())));
+    p.res = (.2 * W) ** 2 * 1.5;
+  } else {
+    for (const a of p.b) {
+      a.x *= W / oW;
+      a.y *= H / oH;
+      a.r *= W / oW;
+    }
+  }
+}
+
+function split(p, a, now, rMin) {
+  const A = a.r * a.r;
+  let n = a.r > rMin * 3 ? 3 : 2;
+  let w = Array.from({ length: n }, () => .35 + Math.random());
+  const s = w.reduce((x, y) => x + y);
+  w = w.map(x => x / s);
+  if (n === 3 && Math.sqrt(A * Math.min(...w)) < rMin) {
+    n = 2;
+    w = [.35 + Math.random() * .3];
+    w.push(1 - w[0]);
+  }
+  const base = Math.random() * 6.28;
+  a.dead = 1;
+  for (let i = 0; i < n; i++) {
+    const ang = base + i * 6.283 / n + Math.random() * .4;
+    const c = Math.cos(ang), s2 = Math.sin(ang), sp = 120 + Math.random() * 80;
+    const q = blob(a.x + c * a.r * .45, a.y + s2 * a.r * .45, Math.sqrt(A * w[i]), a.t);
+    q.vx = a.vx + c * sp;
+    q.vy = a.vy + s2 * sp;
+    q.nm = now + 1600;
+    p.b.push(q);
+  }
+}
+
+function step(p, dt, now) {
+  const { W, H } = p;
+  const u = W;
+  const rMin = Math.max(6, .055 * u);
+  const rMax = .34 * u;
+  const surf = H - p.poolH;
+  const hz = surf - .03 * H;
+  const cz = .18 * H;
+  const BUOY = .07 * H;
+  const rc = p.c.getBoundingClientRect();
+  const px = P.x - rc.left;
+  const py = P.y - rc.top;
+  const on = P.on && !calm;
+  const b = p.b;
+
+  for (const a of b) {
+    const k = Math.sqrt(.25 * u / Math.max(1, a.r));
+    if (a.y > hz) a.t += 1.1 * dt * k;
+    else if (a.y < cz) a.t -= dt * k;
+    a.t = clamp(a.t, 0, 1);
+
+    let ax = Math.sin(now * .0006 + a.ph) * 8;
+    let ay = -(a.t * 2 - 1 + a.bias) * BUOY;
+
+    if (on) {
+      const dx = a.x - px, dy = a.y - py, d = Math.hypot(dx, dy) || 1, s = d - a.r;
+      if (s < 80) {
+        const f = (1 - Math.max(s, 0) / 80) ** 2;
+        ax += dx / d * 320 * f * k;
+        ay += dy / d * 320 * f * k;
+        if (P.sp > 300 && s < 45) {
+          a.st += (P.sp - 300) / 700 * 5 * (1 - Math.max(s, 0) / 45) * dt;
+        }
+      }
+    }
+    a.st *= Math.exp(-1.2 * dt);
+    a.vx += ax * dt;
+    a.vy += ay * dt;
+    const dec = Math.exp(-clamp(1.3 * (k ** 1.2), .9, 4) * dt);
+    a.vx *= dec;
+    a.vy *= dec;
+    a.x += a.vx * dt;
+    a.y += a.vy * dt;
+
+    let hw = W / 2;
+    if (a.y < CAP) hw *= Math.sqrt(Math.max(0, 1 - ((CAP - a.y) / CAP) ** 2));
+    const lim = Math.max(0, hw - a.r * .9 - 5);
+    const dx2 = a.x - W / 2;
+    if (Math.abs(dx2) > lim) {
+      a.x = W / 2 + Math.sign(dx2) * lim;
+      a.vx *= -.3;
+    }
+    if (a.y < a.r * .9 + 6) {
+      a.y = a.r * .9 + 6;
+      a.vy = Math.abs(a.vy) * .2;
+    }
+    a.y = Math.min(a.y, H - a.r * .3);
+
+    if (a.t < .6 && a.y + a.r * .1 > surf) {
+      const A = a.r * a.r, n = A * Math.exp(-3 * dt);
+      p.res += A - n;
+      a.r = Math.sqrt(n);
+      if (a.r < rMin * .5) a.dead = 1;
+    }
+  }
+
+  for (let i = 0; i < b.length; i++) {
+    for (let j = i + 1; j < b.length; j++) {
+      let a = b[i], c = b[j];
+      if (a.dead || c.dead || now < a.nm || now < c.nm) continue;
+      if (a.r < c.r) [a, c] = [c, a];
+      const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy) || 1, rs = a.r + c.r;
+      if (d < rs * 2.2) {
+        const f = 30 * (1 - d / (rs * 2.2)) * dt;
+        c.vx -= dx / d * f * a.r / rs;
+        c.vy -= dy / d * f * a.r / rs;
+        a.vx += dx / d * f * c.r / rs;
+        a.vy += dy / d * f * c.r / rs;
+      }
+      if (d < rs * .7) {
+        const Aa = a.r * a.r, Ac = c.r * c.r, tr = Ac * (1 - Math.exp(-2.5 * dt)), An = Aa + tr;
+        if (Math.sqrt(An) <= rMax) {
+          const q = tr / An;
+          a.x += (c.x - a.x) * q;
+          a.y += (c.y - a.y) * q;
+          a.vx += (c.vx - a.vx) * q;
+          a.vy += (c.vy - a.vy) * q;
+          a.t += (c.t - a.t) * q;
+          a.r = Math.sqrt(An);
+          c.r = Math.sqrt(Math.max(0, Ac - tr));
+          c.x += (a.x - c.x) * dt * 1.5;
+          c.y += (a.y - c.y) * dt * 1.5;
+          if (c.r < rMin * .4) c.dead = 1;
+        }
+      }
+    }
+  }
+
+  for (const a of b.slice()) {
+    if (a.st > 1 && !a.dead && a.r > rMin * 1.5 && b.length < 22) split(p, a, now, rMin);
+  }
+
+  p.sp -= dt;
+  if (p.sp <= 0) {
+    p.sp = 3 + Math.random() * 4;
+    const A = Math.min(((.14 + Math.random() * .16) * u) ** 2, p.res);
+    if (A > (.09 * u) ** 2 && b.length < 16) {
+      p.res -= A;
+      const r = Math.sqrt(A);
+      const q = blob(u * (.35 + Math.random() * .3), surf - r * .1, r, 1);
+      q.vy = -12;
+      b.push(q);
+    }
+  }
+  p.b = b.filter(a => !a.dead);
+}
+
+function draw(p, now) {
+  const { W, H, sw, sh, F, Ht, img, ctx } = p;
+  if (!W || !H) return;
+  const d = img.data;
+  const { liquidTop: lt, liquidBottom: lb, waxCool: c0, waxHot: c1, glow } = THEME;
+  F.fill(0);
+  Ht.fill(0);
+
+  for (const a of p.b) {
+    const R = a.r * 2.15, R2 = R * R;
+    const x0 = Math.max(0, Math.floor((a.x - R) / S));
+    const x1 = Math.min(sw - 1, Math.ceil((a.x + R) / S));
+    const y0 = Math.max(0, Math.floor((a.y - R) / S));
+    const y1 = Math.min(sh - 1, Math.ceil((a.y + R) / S));
+    for (let sy = y0; sy <= y1; sy++) {
+      const dy = sy * S + S * .5 - a.y, dy2 = dy * dy;
+      if (dy2 >= R2) continue;
+      for (let sx = x0; sx <= x1; sx++) {
+        const dx = sx * S + S * .5 - a.x;
+        const q = 1 - (dx * dx + dy2) / R2;
+        if (q <= 0) continue;
+        const w = q * q * q;
+        const idx = sy * sw + sx;
+        F[idx] += w;
+        Ht[idx] += w * a.t;
+      }
+    }
+  }
+
+  const ps = new Float32Array(sw);
+  const kp = p.poolH * .65;
+  for (let sx = 0; sx < sw; sx++) {
+    const x = sx * S;
+    ps[sx] = H - p.poolH + Math.sin(x * .04 + now * .0009) * p.poolH * .08 + Math.sin(x * .017 - now * .0006) * p.poolH * .1;
+  }
+
+  for (let sy = 0; sy < sh; sy++) {
+    const y = sy * S + S * .5;
+    const g = y / H;
+    for (let sx = 0; sx < sw; sx++) {
+      const i = sy * sw + sx, o = i * 4;
+      const pf = clamp(T + (y - ps[sx]) / kp, 0, 1.4);
+      const f = F[i] + pf, h = Ht[i] + pf;
+      const al = smoothstep(T - .09, T + .11, f);
+      if (al <= 0) {
+        d[o + 3] = 0;
+        continue;
+      }
+      const heat = clamp(.45 * (h / Math.max(.001, f)) + .7 * g - .12, 0, 1);
+      const core = smoothstep(T, T + .85, f);
+      const br = .76 + .34 * core;
+
+      let lit = 0;
+      if (sx > 0 && sx < sw - 1 && sy > 0 && sy < sh - 1) {
+        const gx = F[i + 1] - F[i - 1];
+        const gy = F[i + sw] - F[i - sw];
+        lit = clamp((.55 * gx + .85 * gy) * 14, 0, 1) * (1 - core * .75) * 65;
+      }
+
+      d[o] = clamp((c0[0] + (c1[0] - c0[0]) * heat) * br + lit, 0, 255);
+      d[o + 1] = clamp((c0[1] + (c1[1] - c0[1]) * heat) * br + lit, 0, 255);
+      d[o + 2] = clamp((c0[2] + (c1[2] - c0[2]) * heat) * br + lit, 0, 255);
+      d[o + 3] = clamp(al * 255, 0, 255);
+    }
+  }
+
+  p.sm.getContext('2d').putImageData(img, 0, 0);
+  const tc = p.tn.getContext('2d');
+  tc.clearRect(0, 0, p.tn.width, p.tn.height);
+  tc.drawImage(p.sm, 0, 0, p.tn.width, p.tn.height);
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, rgb(lt));
+  bg.addColorStop(1, rgb(lb));
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  const gl = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, Math.max(W, H * .5));
+  gl.addColorStop(0, rgb(glow, .5));
+  gl.addColorStop(1, rgb(glow, 0));
+  ctx.fillStyle = gl;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = .42;
+  ctx.drawImage(p.tn, 0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
+  ctx.drawImage(p.sm, 0, 0, W, H);
+}
+
+let last = performance.now();
+function frame(now) {
+  const raw = Math.min(.05, (now - last) / 1000);
+  last = now;
+  P.sp *= Math.exp(-raw * 7);
+  const dt = Math.min(.033, raw) * (calm ? .3 : 1);
+  for (const p of panels) {
+    if (p.W) {
+      step(p, dt, now);
+      draw(p, now);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+const ro = new ResizeObserver(() => panels.forEach(fit));
+panels.forEach(p => {
+  fit(p);
+  ro.observe(p.c);
+});
+requestAnimationFrame(frame);
+})();
+</script>
+
+<script>
+// Картки й стрічка відкривають модальне вікно фільму
+(() => {
+'use strict';
+const st = document.createElement('style');
+st.textContent = `
+.card,.ticker-item{cursor:pointer}
+.ticker-item:hover b{color:var(--lav)}
+.card:focus-visible,.ticker-item:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.mv{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:auto;
+  background:rgba(2,2,12,.82);backdrop-filter:blur(6px)}
+.mv[hidden]{display:none}
+.mv-box{position:relative;width:min(860px,100%);display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;
+  padding:24px;border:2px solid var(--frame);border-radius:18px;background:#0a0d2b}
+.mv-poster img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;display:block}
+.mv-info h2{font-size:clamp(1.4rem,3vw,2rem);font-weight:900;line-height:1.15;margin-bottom:6px}
+.mv-info p{color:#cfd0ee;margin:12px 0}
+.mv-r{font-weight:900}.mv-r.good{color:var(--good)}.mv-r.mid{color:var(--mid)}.mv-r.bad{color:var(--bad)}
+.mv-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden;margin:14px 0 6px}
+.mv-bar i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#7c3aed)}
+.mv-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.mv-btn{display:inline-block;text-decoration:none;font:inherit;font-weight:600;color:var(--text);background:var(--panel);
+  border:1px solid var(--line);border-radius:8px;padding:10px 18px;cursor:pointer;transition:.2s}
+.mv-btn:hover{border-color:var(--lav)}
+.mv-btn.main{background:linear-gradient(90deg,#2563eb,#7c3aed);border-color:transparent;color:#fff}
+.mv-x{position:absolute;top:10px;right:12px;font-size:1.5rem;line-height:1;padding:4px 12px}
+@media(max-width:640px){.mv-box{grid-template-columns:minmax(0,1fr)}.mv-poster{max-width:220px}}`;
+document.head.appendChild(st);
+
+const tpl = `
+<div class="mv-box" role="dialog" aria-modal="true" aria-label="{{title}}">
+  <button class="mv-btn mv-x" data-act="close" aria-label="Закрити">×</button>
+  <div class="mv-poster"><img src="{{poster}}" alt="Постер: {{title}}"></div>
+  <div class="mv-info">
+    <h2>{{title}}</h2>
+    <div class="meta">{{year}} • {{genre}} • {{duration}} хв • <span class="mv-r {{ratingClass}}">★ {{rating}}</span></div>
+    <p>{{description}}</p>
+    <ul class="cast">{{#actors}}<li>{{.}}</li>{{/actors}}</ul>
+    <div class="mv-bar"><i style="width:{{pct}}%"></i></div>
+    <small class="meta">Перегляд: {{range}}</small>
+    <div class="mv-btns">
+      <a class="mv-btn main" href="{{trailer}}" target="_blank" rel="noopener">▶ Дивитися трейлер</a>
+      <button class="mv-btn" data-act="toggle">{{toggleText}}</button>
+      <button class="mv-btn" data-act="close">← До каталогу</button>
+    </div>
+  </div>
+</div>`;
+Mustache.parse(tpl);
+
+const ov = document.createElement('div');
+ov.className = 'mv';
+ov.hidden = true;
+document.body.appendChild(ov);
+let cur = null;
+
+function show(m) {
+  cur = m;
+  ov.innerHTML = Mustache.render(tpl, {
+    ...m,
+    ratingClass: ratingClass(m.rating),
+    range: rangeText(m),
+    pct: m.watched ? 100 : Math.round(m.stopped / m.duration * 100),
+    trailer: m.url || 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${m.title} ${m.year} трейлер`),
+    toggleText: m.watched ? '✖ Позначити непереглянутим' : '✔ Позначити переглянутим'
+  });
+  ov.hidden = false;
+  document.body.style.overflow = 'hidden';
+  ov.querySelector('.mv-x').focus();
+}
+
+function hide() {
+  ov.hidden = true;
+  document.body.style.overflow = '';
+  cur = null;
+  if (location.hash.startsWith('#movie-')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+
+function openById(id, syncHash = true) {
+  const m = movies.find(x => x.id === Number(id));
+  if (!m) return;
+  if (syncHash) history.replaceState(null, '', `#movie-${m.id}`);
+  show(m);
+}
+
+function route() {
+  const match = location.hash.match(/^#movie-(\d+)$/);
+  if (match) openById(Number(match[1]), false);
+  else if (!ov.hidden) hide();
+}
+
+document.getElementById('catalog').addEventListener('click', e => {
+  if (e.target.closest('.status')) return;
+  const card = e.target.closest('.card[data-movie-id]');
+  if (card) openById(card.dataset.movieId);
+});
+
+document.getElementById('news').addEventListener('click', e => {
+  const item = e.target.closest('.ticker-item');
+  if (!item) return;
+  const title = item.querySelector('b')?.textContent?.trim();
+  const m = movies.find(x => x.title === title);
+  if (m) openById(m.id);
+});
+
+ov.addEventListener('click', e => {
+  if (e.target === ov || e.target.closest('[data-act="close"]')) {
+    hide();
+    return;
+  }
+  if (e.target.closest('[data-act="toggle"]') && cur) {
+    cur.watched = !cur.watched;
+    renderTicker();
+    renderStats();
+    renderCatalog();
+    show(cur);
+  }
+});
+
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !ov.hidden) hide();
+});
+addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>
